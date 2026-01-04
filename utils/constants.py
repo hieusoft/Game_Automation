@@ -1,0 +1,32 @@
+# Constants for the game automation project
+
+# Device settings
+DEVICE_SERIAL = "emulator-5554"
+
+# Image processing constants
+SCALE_FACTOR = 15
+TEMPLATE_MIN_SIZE = 15
+THRESHOLD_VALUE = 100
+MIN_AREA_THRESHOLD = 500
+
+# Contour processing constants
+MORPHOLOGY_KERNEL_SIZE = (2, 2)
+CONTOUR_MIN_AREA = 2000
+ASPECT_RATIO_MIN = 0.3
+ASPECT_RATIO_MAX = 3.0
+ASPECT_RATIO_SCORE_FACTOR = 0.5
+
+# Template matching constants
+GAUSSIAN_BLUR_SIZE = (3, 3)
+TEMPLATE_SCALES = [0.8, 0.9, 1.0, 1.1, 1.2]
+MATCHING_METHODS = ['TM_CCOEFF_NORMED', 'TM_CCORR_NORMED']
+
+# Character detection constants
+CHARACTER_BOX_SCALE = 0.7
+WIDTH_NORMALIZE_THRESHOLD_RATIO = 0.3
+WIDTH_DIFF_RATIO_THRESHOLD = 0.2
+WIDTH_ADJUST_BLEND_RATIO = 0.1
+
+# Image crop regions
+ALL_BOX = (68, 590, 600, 820)
+A_BOX = (320, 865, 600, 980)
