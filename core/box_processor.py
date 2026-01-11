@@ -57,6 +57,7 @@ class BoxProcessor:
 
         print(f"[Thread-{thread_id}] === XỬ LÝ {len(matched_boxes)} BOX ĐÃ KHỚP ===", flush=True)
         self.random_click.click_random(550, 920, offset=3)
+       
         for i, box in enumerate(matched_boxes):
             print(f"[Thread-{thread_id}] --- XỬ LÝ BOX {box['box_number']}/{len(matched_boxes)} ---", flush=True)
             self.random_click.click_random(63, 1005, offset=2)
@@ -65,10 +66,9 @@ class BoxProcessor:
             self.random_click.click_random(center_x, center_y, offset=3)
             print(f"[Thread-{thread_id}] Đã click vào Box {box['box_number']} tại ({center_x}, {center_y})", flush=True)
 
-            # Chờ popup xuất hiện
             time.sleep(2)
 
-            # Xử lý theo 3 trường hợp ưu tiên
+           
             self._process_box_logic(box, i, len(matched_boxes))
         self.random_click.click_random(550, 920, offset=3)
         print(f"[Thread-{thread_id}] === HOÀN THÀNH XỬ LÝ TẤT CẢ BOX ===")
@@ -102,7 +102,7 @@ class BoxProcessor:
             100, 380, 850, 580  # Vùng kiểm tra captcha
         )
 
-        if captcha_success and captcha_result == "matched":
+        if captcha_success and captcha_result is not None:
 
             # Gọi function xử lý captcha đầy đủ
             from .captcha_analyzer import process_captcha_analysis
@@ -137,9 +137,10 @@ class BoxProcessor:
             250, 700, 650, 850  # Sửa tọa độ
         )
 
-        if ad_success and ad_result == "matched":
+        if ad_success and ad_result is not None:
             print(f"[Thread-{thread_id}] Box {box_number}: Phát hiện quảng cáo - tắt quảng cáo...", flush=True)
-            # Click nút tắt quảng cáo
+            
+
             self.random_click.click_random(550, 920, offset=3)
             return True
 

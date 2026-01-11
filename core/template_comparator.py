@@ -5,7 +5,7 @@ import threading
 from .image_processor import ImageProcessor
 
 
-def process_template_comparison(device_manager, template_filename="ads.png", x1=35, y1=980, x2=90, y2=1030, threshold=0.9):
+def process_template_comparison(device_manager, template_filename="ads.png", x1=35, y1=980, x2=90, y2=1030, threshold=0.99):
     """Process template comparison - so sánh vùng ảnh với template trên ảnh màn hình gốc"""
     try:
         device_serial = device_manager.get_device_serial()
@@ -14,7 +14,7 @@ def process_template_comparison(device_manager, template_filename="ads.png", x1=
         if template_filename == "ads.png":
             threshold= 0.9
         if template_filename == "tamgiac.png":
-                    threshold= 0.3
+                    threshold= 0.7
 
         image_processor = ImageProcessor(device_manager)
 
@@ -70,13 +70,17 @@ def process_template_comparison(device_manager, template_filename="ads.png", x1=
 
         # Kiểm tra ngưỡng matching
         if max_val >= threshold:
+            # Tính toán vị trí tuyệt đối trên màn hình
+            match_x = x1 + max_loc[0] + (gray_template.shape[1] // 2)  # Trung tâm template theo chiều ngang
+            match_y = y1 + max_loc[1] + (gray_template.shape[0] // 2)  # Trung tâm template theo chiều dọc
+
             accuracy_percent = int(max_val * 100)
             template_name = template_filename.replace('.png', '').replace('_', ' ')
             if 'tamgiac' in template_filename.lower():
-                print(f"[Thread-{thread_id}] {device_serial}: ✅ Phát hiện tam giác ({accuracy_percent}% chính xác)", flush=True)
+                print(f"[Thread-{thread_id}] {device_serial}: ✅ Phát hiện tam giác tại ({match_x}, {match_y}) - ({accuracy_percent}% chính xác)", flush=True)
             else:
-                print(f"[Thread-{thread_id}] {device_serial}: ✅ {template_name} khớp ({accuracy_percent}% chính xác)", flush=True)
-            return True, "matched"
+                print(f"[Thread-{thread_id}] {device_serial}: ✅ {template_name} khớp tại ({match_x}, {match_y}) - ({accuracy_percent}% chính xác)", flush=True)
+            return True, (match_x, match_y)
         else:
             if 'tamgiac' in template_filename.lower():
                 print(f"[Thread-{thread_id}] {device_serial}: ❌ Tam giác không khớp - Nhiệm vụ không có", flush=True)
@@ -84,7 +88,7 @@ def process_template_comparison(device_manager, template_filename="ads.png", x1=
                 accuracy_percent = int(max_val * 100)
                 template_name = template_filename.replace('.png', '').replace('_', ' ')
                 print(f"[Thread-{thread_id}] {device_serial}: ❌ {template_name} không khớp (chỉ {accuracy_percent}%)", flush=True)
-            return False, "not_matched"
+            return False, None
 
     except Exception as e:
         device_serial = device_manager.get_device_serial()

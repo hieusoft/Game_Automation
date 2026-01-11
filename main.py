@@ -107,15 +107,15 @@ def process_game_mode(device_manager):
     thread_safe_print(f"[Thread-{thread_id}] Bắt đầu chế độ treo game - {device_serial}")
 
     try:
-        # Kiểm tra tam giác để xác nhận có thể treo game
-        success, result = process_template_comparison(device_manager, "tamgiac.png", 35, 740, 90, 800)
+        # Tìm vị trí tam giác trong vùng tìm kiếm (35, 500, 90, 1050)
+        success, result = process_template_comparison(device_manager, "tamgiac.png", 35, 500, 90, 1050)
 
-        if success and result == "matched":
+        if success and result is not None:
             thread_safe_print(f"[Thread-{thread_id}] Phát hiện tam giác - bắt đầu treo game")
 
-            # Click vào trung tâm vùng tam giác (35, 740, 90, 800)
-            center_x = (35 + 90) // 2  # (35 + 90) / 2 = 62.5 -> 62
-            center_y = (740 + 800) // 2  # (740 + 800) / 2 = 770
+            
+            center_x = (35 + 90) // 2  
+            center_y = (740 + 800) // 2  
             device_manager.get_device().click(center_x, center_y)
             thread_safe_print(f"[Thread-{thread_id}] Đã click vào trung tâm tam giác tại ({center_x}, {center_y})")
 
@@ -153,7 +153,7 @@ def process_ruby_mode(device_manager):
     try:
         success, result = process_template_comparison(device_manager, "ads.png", 35, 980, 90, 1030)
 
-        if success and result == "matched":
+        if success and result is not None:
             thread_safe_print(f"[Thread-{thread_id}] Có phần thưởng!")
         else:
             thread_safe_print(f"[Thread-{thread_id}] Không có phần thưởng - dừng xử lý")
@@ -183,7 +183,7 @@ def process_ruby_mode(device_manager):
                 check_region[0], check_region[1], check_region[2], check_region[3]
             )
 
-            if success and result == "matched":
+            if success and result is not None:
                 thread_safe_print(f"[Thread-{thread_id}] Box {i+1} có sẵn - bắt đầu mở")
 
                 # Tính tọa độ trung tâm của vùng
@@ -252,28 +252,25 @@ def process_both_mode(device_manager):
         thread_safe_print(f"[Thread-{thread_id}] === CHU KỲ {cycle_count} ===")
 
         try:
-            # ===== PHẦN 1: XỬ LÝ TREO GAME =====
+            
             thread_safe_print(f"[Thread-{thread_id}] === BƯỚC 1: XỬ LÝ TREO GAME ===")
 
-            # Kiểm tra tam giác để xác nhận có thể treo game
-            success, result = process_template_comparison(device_manager, "tamgiac.png", 35, 740, 90, 800)
-
-            if success and result == "matched":
+            
+            success, result = process_template_comparison(device_manager, "tamgiac.png", 35, 500, 90, 1050)
+            if success and result is not None:
+                match_x, match_y = result
                 thread_safe_print(f"[Thread-{thread_id}] Phát hiện tam giác - bắt đầu treo game")
 
-                # Click vào trung tâm vùng tam giác (35, 740, 90, 800)
-                center_x = (35 + 90) // 2  # (35 + 90) / 2 = 62.5 -> 62
-                center_y = (740 + 800) // 2  # (740 + 800) / 2 = 770
-                device_manager.get_device().click(center_x, center_y)
-                thread_safe_print(f"[Thread-{thread_id}] Đã click vào trung tâm tam giác tại ({center_x}, {center_y})")
+ 
+                device_manager.get_device().click(match_x, match_y)
+                thread_safe_print(f"[Thread-{thread_id}] Đã click vào tam giác tại ({match_x}, {match_y})")
 
-                # Chờ một chút sau khi click
                 time.sleep(0.5)
 
                 # Khởi tạo BoxProcessor để xử lý captcha
                 box_processor = BoxProcessor(device_manager)
 
-                # Giả lập box number 1 để sử dụng _handle_captcha
+
                 captcha_handled = box_processor._handle_captcha(box_number=1)
 
                 if captcha_handled:
@@ -287,36 +284,24 @@ def process_both_mode(device_manager):
             # ===== PHẦN 2: XỬ LÝ TREO RUBY =====
             thread_safe_print(f"[Thread-{thread_id}] === BƯỚC 2: XỬ LÝ TREO RUBY ===")
 
-            # Bước 1: Kiểm tra phần thưởng (ads.png)
+            time.sleep(2)
             success, result = process_template_comparison(device_manager, "ads.png", 35, 980, 90, 1030)
 
-            if success and result == "matched":
+            if success and result is not None:
                 thread_safe_print(f"[Thread-{thread_id}] Có phần thưởng!")
                 box_templates = ['box1.png', 'box2.png', 'box3.png']
                 check_regions = [
-                    (100, 1025, 160, 1085),  # Vùng 1
-                    (210, 1025, 275, 1080),  # Vùng 2
-                    (330, 1025, 380, 1085)   # Vùng 3 (điều chỉnh tọa độ)
+                    (110, 1035, 147, 1073),  # Vùng 1
+                    (215, 1030, 268, 1075),  # Vùng 2
+                    (335, 1030, 375, 1080)   # Vùng 3 (điều chỉnh tọa độ)
                 ]
 
-                # Mảng lưu các box đã khớp
+             
                 matched_boxes = []
-
+                device_manager.get_device().click(63, 1005)
+                time.sleep(1) 
                 for i in range(3):
-                    thread_safe_print(f"[Thread-{thread_id}] Lần {i+1}/3: Mở box và kiểm tra")
-
-                    # Click vào vị trí để mở box
-                    try:
-                        device_manager.get_device().click(63, 1005)
-                        thread_safe_print(f"[Thread-{thread_id}] Đã click mở box tại (63, 1005)")
-                    except Exception as e:
-                        thread_safe_print(f"[Thread-{thread_id}] Lỗi click mở box: {str(e)}")
-                        continue
-
-                    # Chờ một chút để box mở
                     time.sleep(0.3)
-
-                    # Kiểm tra vùng tương ứng với template box
                     box_template = box_templates[i]
                     check_region = check_regions[i]
 
@@ -325,29 +310,18 @@ def process_both_mode(device_manager):
                         box_template,
                         check_region[0], check_region[1], check_region[2], check_region[3]
                     )
-
-                    if success and result == "matched":
-                        # Tính tọa độ trung tâm của vùng
+                    if success and result is not None:
                         center_x = (check_region[0] + check_region[2]) // 2
                         center_y = (check_region[1] + check_region[3]) // 2
-
-                        # Thêm vào mảng box đã khớp
                         matched_boxes.append({
                             'box_number': i+1,
                             'template': box_template,
                             'region': check_region,
                             'center': (center_x, center_y)
                         })
-
-                        # Click vào trung tâm vùng
-                        try:
-                            device_manager.get_device().click(center_x, center_y)
-                            thread_safe_print(f"[Thread-{thread_id}] Box {i+1} khớp - đã click tại ({center_x}, {center_y})")
-                        except Exception as e:
-                            thread_safe_print(f"[Thread-{thread_id}] Box {i+1} khớp nhưng lỗi click: {str(e)}")
                     else:
                         thread_safe_print(f"[Thread-{thread_id}] Box {i+1} không khớp - bỏ qua")
-
+                               
                 # Xử lý từng box đã khớp theo quy trình
                 box_processor = BoxProcessor(device_manager)
                 box_processor.process_matched_boxes(matched_boxes)
